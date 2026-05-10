@@ -1,7 +1,9 @@
+
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useLocation } from '@/context/LocationContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -9,8 +11,8 @@ import {
   CalendarDays, 
   Clock, 
   CheckCircle2, 
-  ArrowRight,
-  Plus
+  Plus,
+  MapPin
 } from 'lucide-react';
 import { 
   Select, 
@@ -21,6 +23,17 @@ import {
 } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+
+// Mock data shared conceptually with bookings
+const ALL_ROOMS_DATA = [
+  { id: '1', name: 'Pune Executive A', city: 'Pune', floor: '4th Floor' },
+  { id: '2', name: 'Pune Creative Hub', city: 'Pune', floor: '2nd Floor' },
+  { id: '3', name: 'Mumbai Boardroom', city: 'Mumbai', floor: '10th Floor' },
+  { id: '4', name: 'Mumbai Focus Pod', city: 'Mumbai', floor: '8th Floor' },
+  { id: '5', name: 'Coimbatore Zen', city: 'Coimbatore', floor: '1st Floor' },
+  { id: '6', name: 'Coimbatore Tech Lab', city: 'Coimbatore', floor: '3rd Floor' },
+  { id: '7', name: 'Bangalore Studio', city: 'Bangalore', floor: '5th Floor' },
+];
 
 const StatCard = ({ title, value, icon: Icon, description }: any) => (
   <Card className="rounded-2xl border-none shadow-sm hover:shadow-md transition-shadow group">
@@ -42,31 +55,37 @@ const StatCard = ({ title, value, icon: Icon, description }: any) => (
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { selectedCity } = useLocation();
   const [currentDate, setCurrentDate] = useState('');
 
   useEffect(() => {
     setCurrentDate(format(new Date(), 'EEEE, MMMM do yyyy'));
   }, []);
 
+  const cityRooms = useMemo(() => {
+    return ALL_ROOMS_DATA.filter(r => r.city === selectedCity);
+  }, [selectedCity]);
+
   const stats = [
-    { title: 'Active Rooms', value: '12', icon: Users, description: 'Available for booking' },
+    { title: 'Rooms in ' + selectedCity, value: cityRooms.length.toString(), icon: Users, description: 'Available for booking' },
     { title: 'Total Bookings', value: '148', icon: CalendarDays, description: 'All time meetings' },
     { title: 'Today\'s Meetings', value: '8', icon: Clock, description: 'Scheduled for today' },
     { title: 'My Bookings', value: '5', icon: CheckCircle2, description: 'Your active slots' },
   ];
 
   const upcomingMeetings = [
-    { id: 1, title: 'Product Sync', room: 'Boardroom A', time: '10:00 AM - 11:30 AM', status: 'Upcoming' },
-    { id: 2, title: 'Design Review', room: 'Creative Hub', time: '1:00 PM - 2:00 PM', status: 'Upcoming' },
-    { id: 3, title: 'Client Demo', room: 'Meeting Room 2', time: '3:30 PM - 4:30 PM', status: 'Confirmed' },
+    { id: 1, title: 'Product Sync', room: cityRooms[0]?.name || 'Boardroom', time: '10:00 AM - 11:30 AM', status: 'Upcoming' },
+    { id: 2, title: 'Design Review', room: cityRooms[1]?.name || 'Creative Hub', time: '1:00 PM - 2:00 PM', status: 'Upcoming' },
   ];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold mb-1">Good morning, {user?.name?.split(' ')[0]} 👋</h1>
-          <p className="text-muted-foreground">{currentDate}</p>
+          <h1 className="text-4xl font-bold mb-1">Welcome back, {user?.name?.split(' ')[0]} 👋</h1>
+          <p className="text-muted-foreground flex items-center gap-2">
+            <MapPin size={14} /> Currently viewing <strong>{selectedCity}</strong> office • {currentDate}
+          </p>
         </div>
         <Button size="lg" className="rounded-xl glow-blue gradient-bg">
           <Plus className="mr-2 h-5 w-5" /> Quick Book
@@ -82,21 +101,21 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-2 rounded-2xl border-none shadow-sm overflow-hidden">
           <CardHeader className="p-8 border-b bg-card">
-            <CardTitle className="text-xl">Instant Booking</CardTitle>
+            <CardTitle className="text-xl">Instant Booking in {selectedCity}</CardTitle>
             <CardDescription>Reserve a space right now in few seconds</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-medium">Select Room</label>
-                <Select>
+                <Select key={selectedCity}>
                   <SelectTrigger className="h-12 rounded-xl bg-muted/50 border-none">
                     <SelectValue placeholder="Choose a room" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="room1">Boardroom A (Floor 4)</SelectItem>
-                    <SelectItem value="room2">Creative Hub (Floor 2)</SelectItem>
-                    <SelectItem value="room3">Focus Pod 1 (Floor 1)</SelectItem>
+                    {cityRooms.map(room => (
+                      <SelectItem key={room.id} value={room.id}>{room.name} ({room.floor})</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -107,8 +126,8 @@ export default function DashboardPage() {
                     <SelectValue placeholder="Select date" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="today">Today ({format(new Date(), 'MMM d')})</SelectItem>
-                    <SelectItem value="tomorrow">Tomorrow ({format(new Date(Date.now() + 86400000), 'MMM d')})</SelectItem>
+                    <SelectItem value="today">Today</SelectItem>
+                    <SelectItem value="tomorrow">Tomorrow</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -149,13 +168,13 @@ export default function DashboardPage() {
           <CardHeader className="p-8 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-xl">Upcoming Today</CardTitle>
-              <CardDescription>Your schedule for today</CardDescription>
+              <CardDescription>Your schedule in {selectedCity}</CardDescription>
             </div>
             <Button variant="ghost" size="sm" className="text-primary font-semibold">View All</Button>
           </CardHeader>
           <CardContent className="px-8 pb-8">
             <div className="space-y-4">
-              {upcomingMeetings.length > 0 ? (
+              {cityRooms.length > 0 ? (
                 upcomingMeetings.map((meeting) => (
                   <div key={meeting.id} className="p-4 bg-muted/30 rounded-2xl hover:bg-muted/50 transition-colors cursor-pointer border border-transparent hover:border-primary/20 group">
                     <div className="flex justify-between items-start mb-2">
@@ -177,8 +196,7 @@ export default function DashboardPage() {
                   <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
                     <CalendarDays className="text-muted-foreground" size={24} />
                   </div>
-                  <p className="font-medium text-muted-foreground">No meetings scheduled</p>
-                  <p className="text-xs text-muted-foreground">You're free for the day!</p>
+                  <p className="font-medium text-muted-foreground">No rooms in {selectedCity}</p>
                 </div>
               )}
             </div>
