@@ -61,22 +61,34 @@ export default function BookingsPage() {
   const [activeTab, setActiveTab] = useState('rooms');
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <Tabs 
+      value={activeTab} 
+      onValueChange={setActiveTab} 
+      className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500"
+    >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <h1 className="text-4xl font-bold mb-1">Bookings</h1>
           <p className="text-muted-foreground">Find and manage your meeting spaces</p>
         </div>
         
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="bg-muted/50 p-1 rounded-2xl">
-          <TabsList className="bg-transparent border-none">
-            <TabsTrigger value="rooms" className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-sm">Room Listing</TabsTrigger>
-            <TabsTrigger value="my-bookings" className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-sm">My Bookings</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <TabsList className="bg-muted/50 p-1 rounded-2xl h-auto border-none">
+          <TabsTrigger 
+            value="rooms" 
+            className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-sm px-6 py-2"
+          >
+            Room Listing
+          </TabsTrigger>
+          <TabsTrigger 
+            value="my-bookings" 
+            className="rounded-xl data-[state=active]:bg-card data-[state=active]:shadow-sm px-6 py-2"
+          >
+            My Bookings
+          </TabsTrigger>
+        </TabsList>
       </div>
 
-      <TabsContent value="rooms" className="mt-0 space-y-8">
+      <TabsContent value="rooms" className="mt-0 space-y-8 outline-none">
         <div className="flex flex-wrap items-center gap-4">
           <div className="relative flex-1 min-w-[300px]">
             <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -139,7 +151,7 @@ export default function BookingsPage() {
         </div>
       </TabsContent>
 
-      <TabsContent value="my-bookings" className="mt-0">
+      <TabsContent value="my-bookings" className="mt-0 outline-none">
         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
           <div className="p-8 border-b flex flex-col md:flex-row md:items-center justify-between gap-4">
             <h3 className="text-xl font-bold">Manage Bookings</h3>
@@ -148,7 +160,7 @@ export default function BookingsPage() {
                <Button variant="ghost" size="sm">Refresh</Button>
             </div>
           </div>
-          <CardContent className="p-0">
+          <CardContent className="p-0 relative">
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-muted/30 text-muted-foreground text-sm font-medium uppercase tracking-wider">
@@ -195,7 +207,6 @@ export default function BookingsPage() {
             </div>
             
             <div className="p-8 flex flex-col items-center justify-center text-center opacity-0 pointer-events-none absolute inset-0 bg-card/80 backdrop-blur-sm transition-opacity">
-               {/* This shows when no bookings exist */}
                <div className="w-20 h-20 bg-muted/50 rounded-full flex items-center justify-center mb-4">
                  <CalendarDays className="text-muted-foreground" size={32} />
                </div>
@@ -206,7 +217,7 @@ export default function BookingsPage() {
           </CardContent>
         </Card>
       </TabsContent>
-    </div>
+    </Tabs>
   );
 }
 
