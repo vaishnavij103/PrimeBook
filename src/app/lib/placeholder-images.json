@@ -1,0 +1,28 @@
+{
+  "placeholderImages": [
+    {
+      "id": "meeting-room-1",
+      "description": "Modern meeting room with glass walls",
+      "imageUrl": "https://picsum.photos/seed/room1/800/600",
+      "imageHint": "meeting room"
+    },
+    {
+      "id": "meeting-room-2",
+      "description": "Collaborative space with colorful chairs",
+      "imageUrl": "https://picsum.photos/seed/room2/800/600",
+      "imageHint": "creative office"
+    },
+    {
+      "id": "meeting-room-3",
+      "description": "Large conference room with projector",
+      "imageUrl": "https://picsum.photos/seed/room3/800/600",
+      "imageHint": "conference room"
+    },
+    {
+      "id": "user-avatar",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/user123/150/150",
+      "imageHint": "person portrait"
+    }
+  ]
+}
